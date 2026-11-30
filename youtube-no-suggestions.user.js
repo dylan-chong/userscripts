@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name        youtube-no-suggestions
 // @description Remove all YouTube video suggestions (sidebar, homepage, end screen)
-// @version     1.3
+// @version     1.4
 // @match       *://*.youtube.com/*
 // @updateURL   https://raw.githubusercontent.com/dylan-chong/userscripts/main/youtube-no-suggestions.user.js
 // @downloadURL https://raw.githubusercontent.com/dylan-chong/userscripts/main/youtube-no-suggestions.user.js
@@ -12,6 +12,13 @@
     var loaded = window.__userscriptsLoaded = window.__userscriptsLoaded || {};
     if (loaded['youtube-no-suggestions']) return;
     loaded['youtube-no-suggestions'] = true;
+
+    // YouTube Music's home page is wanted; only the main site's homepage feed is blocked.
+    const isMusic = window.location.hostname === 'music.youtube.com';
+
+    function isMainHomepage() {
+        return !isMusic && (window.location.pathname === '/' || window.location.pathname === '/feed');
+    }
 
     function hideSuggestions() {
         document.querySelectorAll(
@@ -28,7 +35,7 @@
             el.style.display = 'none';
         });
 
-        if (window.location.pathname === '/' || window.location.pathname === '/feed') {
+        if (isMainHomepage()) {
             const grid = document.querySelector('ytd-rich-grid-renderer, ytd-two-column-browse-results-renderer');
             if (grid) {
                 grid.style.display = 'none';
@@ -37,7 +44,7 @@
     }
 
     function redirectHomepage() {
-        if (window.location.pathname === '/' || window.location.pathname === '/feed') {
+        if (isMainHomepage()) {
             window.location.replace('https://www.youtube.com/feed/subscriptions');
         }
     }

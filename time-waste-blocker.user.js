@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name        time-waste-blocker
 // @description Block or gate time-wasting sites (YouTube, Facebook, Instagram, Reddit, Apple) based on deny/delay/permit categories
-// @version     2.3.0
+// @version     2.4.0
 // @match       *://*.youtube.com/*
 // @match       *://*.facebook.com/*
 // @match       *://*.instagram.com/*
@@ -48,9 +48,9 @@
       {
         name: 'Facebook',
         isCurrentSite: function () { return hostEndsWith('facebook.com'); },
-        // Messenger URLs (message threads, media attachments) are permitted so the delay
-        // gate only catches the newsfeed/watch/reels time-wasting surfaces.
-        classify: delayUnlessMatches({ paths: [/^\/messages\//, /^\/messenger_media/] }),
+        // Messenger URLs (message threads, media attachments) and events are permitted so
+        // the delay gate only catches the newsfeed/watch/reels time-wasting surfaces.
+        classify: delayUnlessMatches({ paths: [/^\/messages\//, /^\/messenger_media/, /^\/events(\/|$)/] }),
         denyUrl: null,
         cooldownMs: 30 * 60 * 1000,
         regateWhileOnPage: true,
@@ -254,13 +254,27 @@
 
     document.documentElement.appendChild(host);
     activeOverlay = host;
+    syncDarkModeCounterFilter();
     return content;
+  }
+
+  // The dark-mode script inverts the whole page with a filter on <html>, which the overlay
+  // inherits. Re-applying the same invert filter on the host cancels it out (as dark mode
+  // does for iframes); other filters (e.g. its brief preload dim) are left alone.
+  function syncDarkModeCounterFilter() {
+    if (!activeOverlay) return;
+    var htmlFilter = getComputedStyle(document.documentElement).filter;
+    var counterFilter = /invert/.test(htmlFilter) ? htmlFilter : 'none';
+    if (activeOverlay.style.getPropertyValue('filter') !== counterFilter) {
+      activeOverlay.style.setProperty('filter', counterFilter, 'important');
+    }
   }
 
   function ensureOverlayAttached() {
     if (activeOverlay && !activeOverlay.isConnected) {
       document.documentElement.appendChild(activeOverlay);
     }
+    syncDarkModeCounterFilter();
   }
 
   function removeOverlay() {

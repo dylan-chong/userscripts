@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name        all-userscripts-bundle
 // @description Combined bundle of all userscripts in this repo (each sub-script only runs on its original matched sites) — install this instead of individual scripts to keep everything updated in one place
-// @version     0.1142
+// @version     0.1143
 // @match       *://*/*
 // @run-at      document-start
 // @grant       none
@@ -2011,9 +2011,9 @@ try {
       {
         name: 'Facebook',
         isCurrentSite: function () { return hostEndsWith('facebook.com'); },
-        // Messenger URLs (message threads, media attachments) are permitted so the delay
-        // gate only catches the newsfeed/watch/reels time-wasting surfaces.
-        classify: delayUnlessMatches({ paths: [/^\/messages\//, /^\/messenger_media/] }),
+        // Messenger URLs (message threads, media attachments) and events are permitted so
+        // the delay gate only catches the newsfeed/watch/reels time-wasting surfaces.
+        classify: delayUnlessMatches({ paths: [/^\/messages\//, /^\/messenger_media/, /^\/events(\/|$)/] }),
         denyUrl: null,
         cooldownMs: 30 * 60 * 1000,
         regateWhileOnPage: true,
@@ -2217,13 +2217,27 @@ try {
 
     document.documentElement.appendChild(host);
     activeOverlay = host;
+    syncDarkModeCounterFilter();
     return content;
+  }
+
+  // The dark-mode script inverts the whole page with a filter on <html>, which the overlay
+  // inherits. Re-applying the same invert filter on the host cancels it out (as dark mode
+  // does for iframes); other filters (e.g. its brief preload dim) are left alone.
+  function syncDarkModeCounterFilter() {
+    if (!activeOverlay) return;
+    var htmlFilter = getComputedStyle(document.documentElement).filter;
+    var counterFilter = /invert/.test(htmlFilter) ? htmlFilter : 'none';
+    if (activeOverlay.style.getPropertyValue('filter') !== counterFilter) {
+      activeOverlay.style.setProperty('filter', counterFilter, 'important');
+    }
   }
 
   function ensureOverlayAttached() {
     if (activeOverlay && !activeOverlay.isConnected) {
       document.documentElement.appendChild(activeOverlay);
     }
+    syncDarkModeCounterFilter();
   }
 
   function removeOverlay() {
@@ -2953,6 +2967,13 @@ try {
     if (loaded['youtube-no-suggestions']) return;
     loaded['youtube-no-suggestions'] = true;
 
+    // YouTube Music's home page is wanted; only the main site's homepage feed is blocked.
+    const isMusic = window.location.hostname === 'music.youtube.com';
+
+    function isMainHomepage() {
+        return !isMusic && (window.location.pathname === '/' || window.location.pathname === '/feed');
+    }
+
     function hideSuggestions() {
         document.querySelectorAll(
             [
@@ -2968,7 +2989,7 @@ try {
             el.style.display = 'none';
         });
 
-        if (window.location.pathname === '/' || window.location.pathname === '/feed') {
+        if (isMainHomepage()) {
             const grid = document.querySelector('ytd-rich-grid-renderer, ytd-two-column-browse-results-renderer');
             if (grid) {
                 grid.style.display = 'none';
@@ -2977,7 +2998,7 @@ try {
     }
 
     function redirectHomepage() {
-        if (window.location.pathname === '/' || window.location.pathname === '/feed') {
+        if (isMainHomepage()) {
             window.location.replace('https://www.youtube.com/feed/subscriptions');
         }
     }
