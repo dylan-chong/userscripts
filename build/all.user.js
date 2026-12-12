@@ -1,17 +1,27 @@
 // ==UserScript==
 // @name        all-userscripts-bundle
 // @description Combined bundle of all userscripts in this repo (each sub-script only runs on its original matched sites) — install this instead of individual scripts to keep everything updated in one place
-// @version     0.1143
+// @version     0.1145
 // @match       *://*/*
+// @exclude     *://challenges.cloudflare.com/*
 // @run-at      document-start
 // @grant       none
 // @updateURL   https://raw.githubusercontent.com/dylan-chong/userscripts/main/build/all.user.js
 // @downloadURL https://raw.githubusercontent.com/dylan-chong/userscripts/main/build/all.user.js
 // ==/UserScript==
 
+(function () {
+  var host = location.hostname;
+  var cloudflareFrame = host === 'challenges.cloudflare.com' || /\.challenges\.cloudflare\.com$/.test(host);
+  var killSwitch = false;
+  try { killSwitch = localStorage.getItem('userscripts_disabled') === '1'; } catch (e) {}
+  if (cloudflareFrame || killSwitch) window.__userscriptsBundleDisabled = true;
+})();
+
 // floating-menu.user.js
 (function () {
 if (!(/^.*:\/\/.*\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
   'use strict';
@@ -277,6 +287,7 @@ try {
 // chess-quadrant-lines.user.js
 (function () {
 if (!(/^.*:\/\/.*\.chess\.com\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
   // Run once per window (e.g. bundle + individual install).
@@ -475,6 +486,7 @@ try {
 // dark-mode.user.js
 (function () {
 if (!(/^.*:\/\/.*\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
   'use strict';
@@ -965,6 +977,7 @@ try {
 // dim-mode.user.js
 (function () {
 if (!(/^.*:\/\/.*\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
   'use strict';
@@ -1071,6 +1084,7 @@ try {
 // facebook-messenger-no-header.user.js
 (function () {
 if (!(/^.*:\/\/.*\.facebook\.com\/messages\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
     // Run once per window (e.g. bundle + individual install).
@@ -1095,6 +1109,7 @@ try {
 // github-circleci.user.js
 (function () {
 if (!(/^.*:\/\/github\.com\/.*\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
     // Run once per window (e.g. bundle + individual install).
@@ -1138,6 +1153,7 @@ try {
 // night-video.user.js
 (function () {
 if (!(/^.*:\/\/.*\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
   'use strict';
@@ -1396,6 +1412,7 @@ try {
 // poker-chip-forum-read-listings.user.js
 (function () {
 if (!(/^https:\/\/www\.pokerchipforum\.com\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function() {
   'use strict';
@@ -1950,6 +1967,7 @@ try {
 // poker-clock-remove-ui.user.js
 (function () {
 if (!(/^.*:\/\/.*clock\.poker\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 // TODO doesn't match on website
 
@@ -1973,6 +1991,7 @@ try {
 // time-waste-blocker.user.js
 (function () {
 if (!(/^.*:\/\/.*\.youtube\.com\/.*$/.test(location.href) || /^.*:\/\/.*\.facebook\.com\/.*$/.test(location.href) || /^.*:\/\/.*\.instagram\.com\/.*$/.test(location.href) || /^.*:\/\/.*\.reddit\.com\/.*$/.test(location.href) || /^.*:\/\/.*\.apple\.com\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
   // Run once per window (e.g. bundle + individual install).
@@ -2482,6 +2501,7 @@ try {
 // watch-south-park-iframe-popup-blocker.user.js
 (function () {
 if (!(/^https:\/\/myvidplay\.com\/.*$/.test(location.href) || /^https:\/\/.*\.myvidplay\.com\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function() {
   'use strict';
@@ -2667,6 +2687,7 @@ try {
 // watch-south-park-popup-blocker.user.js
 (function () {
 if (!(/^https:\/\/watchsouthpark\.tv\/.*$/.test(location.href) || /^https:\/\/.*\.watchsouthpark\.tv\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function() {
   'use strict';
@@ -2753,6 +2774,7 @@ try {
 // youtube-block-autoplay.user.js
 (function () {
 if (!(/^.*:\/\/www\.youtube\.com\/.*$/.test(location.href) || /^.*:\/\/youtube\.com\/.*$/.test(location.href) || /^.*:\/\/m\.youtube\.com\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
     // Run once per window (e.g. bundle + individual install).
@@ -2902,6 +2924,7 @@ try {
 // youtube-no-comments.user.js
 (function () {
 if (!(/^.*:\/\/.*\.youtube\.com\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
     // Run once per window (e.g. bundle + individual install).
@@ -2933,6 +2956,7 @@ try {
 // youtube-no-subscriptions.user.js
 (function () {
 if (!(/^.*:\/\/.*\.youtube\.com\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
     // Run once per window (e.g. bundle + individual install).
@@ -2960,6 +2984,7 @@ try {
 // youtube-no-suggestions.user.js
 (function () {
 if (!(/^.*:\/\/.*\.youtube\.com\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
     // Run once per window (e.g. bundle + individual install).
@@ -3014,6 +3039,7 @@ try {
 // youtube-redirect.user.js
 (function () {
 if (!(/^.*:\/\/.*\.youtube\.com\/.*$/.test(location.href))) return;
+if (window.__userscriptsBundleDisabled) return;
 try {
 (function () {
     // Run once per window (e.g. bundle + individual install).

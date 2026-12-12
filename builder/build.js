@@ -78,6 +78,7 @@ function wrapWithMatchGuard(script) {
         '// ' + script.fileName + '\n' +
         '(function () {\n' +
         'if (!(' + condition + ')) return;\n' +
+        'if (window.__userscriptsBundleDisabled) return;\n' +
         'try {\n' +
         script.body.replace(/\s+$/, '') + '\n' +
         '} catch (e) {\n' +
@@ -86,6 +87,20 @@ function wrapWithMatchGuard(script) {
         '})();\n'
     );
 }
+
+// Cloudflare Turnstile fails when page scripts tamper with its frame, so the bundle stays
+// out of Cloudflare challenge frames. localStorage 'userscripts_disabled' = '1' is a
+// per-site manual kill switch.
+const BUNDLE_PRELUDE = [
+    '(function () {',
+    "  var host = location.hostname;",
+    "  var cloudflareFrame = host === 'challenges.cloudflare.com' || /\\.challenges\\.cloudflare\\.com$/.test(host);",
+    "  var killSwitch = false;",
+    "  try { killSwitch = localStorage.getItem('userscripts_disabled') === '1'; } catch (e) {}",
+    "  if (cloudflareFrame || killSwitch) window.__userscriptsBundleDisabled = true;",
+    '})();',
+    '',
+].join('\n');
 
 function readExistingVersion() {
     if (!fs.existsSync(OUTPUT_PATH)) return '0.1';
@@ -101,6 +116,7 @@ function buildHeader(version) {
         '// @description Combined bundle of all userscripts in this repo (each sub-script only runs on its original matched sites) — install this instead of individual scripts to keep everything updated in one place',
         '// @version     ' + version,
         '// @match       *://*/*',
+        '// @exclude     *://challenges.cloudflare.com/*',
         '// @run-at      document-start',
         '// @grant       none',
         '// @updateURL   ' + REPO_RAW_BASE,
@@ -139,7 +155,7 @@ function main() {
     var version = readExistingVersion();
     var newVersion = bumpVersion(version);
     var header = buildHeader(newVersion);
-    var body = scripts.map(wrapWithMatchGuard).join('\n');
+    var body = BUNDLE_PRELUDE + '\n' + scripts.map(wrapWithMatchGuard).join('\n');
 
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
     fs.writeFileSync(OUTPUT_PATH, header + '\n' + body);
