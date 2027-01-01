@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name        all-userscripts-bundle
 // @description Combined bundle of all userscripts in this repo (each sub-script only runs on its original matched sites) — install this instead of individual scripts to keep everything updated in one place
-// @version     0.1145
+// @version     0.1146
 // @match       *://*/*
 // @exclude     *://challenges.cloudflare.com/*
 // @run-at      document-start
@@ -752,8 +752,19 @@ try {
     return isDark;
   }
 
+  // Safari 27.3+ has Adaptive Dark Mode, which pages can't detect, so assume it's on.
+  function isSafariWithAdaptiveDarkMode() {
+    const ua = navigator.userAgent;
+    const version = ua.match(/Version\/(\d+)\.(\d+).*Safari\//);
+    if (!version || /Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|Android/.test(ua)) return false;
+
+    const major = Number(version[1]);
+    const minor = Number(version[2]);
+    return major > 27 || (major === 27 && minor >= 3);
+  }
+
   function applyPreloadDim() {
-    if (getSettings().darkModeState !== 'auto') return;
+    if (getSettings().darkModeState !== 'auto' || isSafariWithAdaptiveDarkMode()) return;
     preloadDimStyle = document.createElement('style');
     preloadDimStyle.id = 'dark-mode-preload-dim';
     preloadDimStyle.textContent = `
@@ -783,7 +794,10 @@ try {
       iframe {
         filter: invert(1) hue-rotate(180deg) !important;
       }
-    `;
+    ` + (isSafariWithAdaptiveDarkMode()
+    // Stops Adaptive Dark Mode darkening the page too, which our inversion would undo.
+    ? ':root { color-scheme: light only !important; }'
+    : '');
 
   function applyDarkMode(force = false) {
     if (!darkModeStyle) {
@@ -933,7 +947,7 @@ try {
     } else if (darkModeState === 'off') {
       isDark = false;
     } else {
-      isDark = !isPageDark();
+      isDark = !isSafariWithAdaptiveDarkMode() && !isPageDark();
     }
 
     if (darkModeState === lastAppliedState && isDark === isDarkModeActive()) {
