@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name        time-waste-blocker
 // @description Block or gate time-wasting sites (YouTube, Facebook, Instagram, Reddit, Apple) based on deny/delay/permit categories
-// @version     2.4.0
+// @version     2.5.0
 // @match       *://*.youtube.com/*
 // @match       *://*.facebook.com/*
 // @match       *://*.instagram.com/*
@@ -74,7 +74,7 @@
       {
         name: 'Apple',
         isCurrentSite: function () { return hostEndsWith('apple.com'); },
-        classify: function () { return 'delay'; },
+        classify: delayUnlessMatches({ hosts: ['support.apple.com'] }),
         denyUrl: null,
         cooldownMs: 20 * 60 * 1000,
         regateWhileOnPage: true,

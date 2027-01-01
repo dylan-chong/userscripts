@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name        all-userscripts-bundle
 // @description Combined bundle of all userscripts in this repo (each sub-script only runs on its original matched sites) — install this instead of individual scripts to keep everything updated in one place
-// @version     0.1147
+// @version     0.1148
 // @match       *://*/*
 // @exclude     *://challenges.cloudflare.com/*
 // @run-at      document-start
@@ -2070,7 +2070,7 @@ try {
       {
         name: 'Apple',
         isCurrentSite: function () { return hostEndsWith('apple.com'); },
-        classify: function () { return 'delay'; },
+        classify: delayUnlessMatches({ hosts: ['support.apple.com'] }),
         denyUrl: null,
         cooldownMs: 20 * 60 * 1000,
         regateWhileOnPage: true,
