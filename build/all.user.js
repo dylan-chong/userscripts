@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name        all-userscripts-bundle
 // @description Combined bundle of all userscripts in this repo (each sub-script only runs on its original matched sites) — install this instead of individual scripts to keep everything updated in one place
-// @version     0.1146
+// @version     0.1147
 // @match       *://*/*
 // @exclude     *://challenges.cloudflare.com/*
 // @run-at      document-start
@@ -497,7 +497,7 @@ try {
   loaded['dark-mode'] = true;
 
   const domain = window.location.hostname;
-  const STORAGE_KEY = `darkmode_v4_${domain}`;
+  const STORAGE_KEY = `darkmode_v5_${domain}`;
 
   const DEFAULT_SETTINGS = {
     darkModeState: 'auto',

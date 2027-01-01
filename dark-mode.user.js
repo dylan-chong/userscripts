@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Simple Dark Mode (Invert)
 // @namespace    http://tampermonkey.net/
-// @version      6.8
+// @version      7.0
 // @description  Apply dark mode to websites using color inversion with toggles (requires floating-menu script)
 // @author       You
 // @match        *://*/*
@@ -20,7 +20,7 @@
   loaded['dark-mode'] = true;
 
   const domain = window.location.hostname;
-  const STORAGE_KEY = `darkmode_v4_${domain}`;
+  const STORAGE_KEY = `darkmode_v5_${domain}`;
 
   const DEFAULT_SETTINGS = {
     darkModeState: 'auto',
